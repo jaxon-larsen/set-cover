@@ -73,4 +73,4 @@ Average time over 5 runs: 0.006281s
 
 The large dataset took to long to record 5 tests in a reasonable time.
 
-## INTEGER LINEAR PROGRAM ALGORITHM
+## LINEAR PROGRAM ALGORITHM
