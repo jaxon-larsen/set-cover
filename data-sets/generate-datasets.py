@@ -20,18 +20,23 @@ def generate_and_export_set_cover_data(dataset_id: str):
     """
 
     params = {
-        "small": {"N_RANGE": (8, 12), "M_RANGE": (4, 6), "MIN_SIZE": 2, "MAX_SIZE": 5},
+        "small": {
+            "N_RANGE": (16, 32),
+            "M_RANGE": (8, 16),
+            "MIN_SIZE": 2,
+            "MAX_SIZE": 16,
+        },
         "medium": {
-            "N_RANGE": (40, 60),
-            "M_RANGE": (15, 25),
-            "MIN_SIZE": 5,
-            "MAX_SIZE": 15,
+            "N_RANGE": (64, 128),
+            "M_RANGE": (32, 64),
+            "MIN_SIZE": 4,
+            "MAX_SIZE": 32,
         },
         "large": {
-            "N_RANGE": (80, 120),
-            "M_RANGE": (40, 60),
-            "MIN_SIZE": 10,
-            "MAX_SIZE": 30,
+            "N_RANGE": (256, 512),
+            "M_RANGE": (128, 256),
+            "MIN_SIZE": 8,
+            "MAX_SIZE": 64,
         },
     }
     p = params[dataset_id]
@@ -51,7 +56,7 @@ def generate_and_export_set_cover_data(dataset_id: str):
         S[f"S{i}"] = set(random.sample(all_elements, subset_size))
 
     # Ensure all elements are covered
-    covered_elements = set().union(*S.values())
+    covered_elements = set().union(*S.values()) if S else set()
     uncovered = U - covered_elements
 
     # Add a "set patch"
@@ -73,8 +78,7 @@ def generate_and_export_set_cover_data(dataset_id: str):
     print(f"Data successfully saved to {os.path.abspath(filename)}")
 
 
-generate_and_export_set_cover_data("small")
-
-generate_and_export_set_cover_data("medium")
-
-generate_and_export_set_cover_data("large")
+if __name__ == "__main__":
+    generate_and_export_set_cover_data("small")
+    generate_and_export_set_cover_data("medium")
+    generate_and_export_set_cover_data("large")
