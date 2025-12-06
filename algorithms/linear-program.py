@@ -4,11 +4,39 @@
 #     "scipy",
 # ]
 # ///
-import copy
-import math
 import random as rand
+import time
 
-from scipy.optimize import linprog
+from scipy.optimize import OptimizeResult, linprog
+
+
+def calc_universe_coverage(
+    solution: list[str], universe: set[int], subsets: list[tuple[str, set[int]]]
+):
+    subsets_map = dict(subsets)
+    covered = set.union(*(subsets_map[subset] for subset in solution))
+
+    return len(covered) / len(universe)
+
+
+def find_good_linear_program(universe: set[int], subsets: list[tuple[str, set[int]]]):
+    solved_program = linear_program(universe, subsets)
+
+    best_solution = []
+    best_solution_coverage = 0
+    for i in range(10):
+        for _ in range(5):
+            solution = choose_sets(solved_program, subsets, 1 + (0.25 * i))
+            coverage = calc_universe_coverage(solution, universe, subsets)
+
+            if (coverage > best_solution_coverage) or (
+                coverage == best_solution_coverage
+                and len(solution) < len(best_solution)
+            ):
+                best_solution = solution
+                best_solution_coverage = coverage
+
+    return best_solution
 
 
 def linear_program(universe: set[int], subsets: list[tuple[str, set[int]]]):
@@ -27,42 +55,20 @@ def linear_program(universe: set[int], subsets: list[tuple[str, set[int]]]):
     for _ in subsets:
         bounds.append((0, 1))
 
-    result = linprog(c, A_ub=A, b_ub=b, bounds=bounds)
+    return linprog(c, A_ub=A, b_ub=b, bounds=bounds)
 
-    subsets_map = dict(subsets)
 
-    chosen_sets = []
-    probability_mult = math.log(2 * len(universe))
+def choose_sets(
+    result: OptimizeResult, subsets: list[tuple[str, set[int]]], prob_mult=1.0
+):
+    chosen_subsets = []
+    for probability, (subset_id, _) in zip(result.x, subsets):
+        choice = rand.random()
+        modified_prob = probability * prob_mult
+        if choice < modified_prob:
+            chosen_subsets.append(subset_id)
 
-    probabilities = dict(
-        (subset_id, min(probability_of_set_choice * probability_mult, 1))
-        for probability_of_set_choice, (subset_id, _) in zip(result.x, subsets)
-    )
-
-    remaining_subsets = set(map(lambda x: x[0], subsets))
-    remaining_elements = set(universe)
-    for i, (subset_id, subset) in enumerate(subsets):
-        remaining_subsets.remove(subset_id)
-        val = 1 / (2 * probability_mult * sum(c) * result.fun)
-
-        elements_this_set_would_cover = subset.intersection(remaining_elements)
-
-        other_val = 0
-        for element in elements_this_set_would_cover:
-            subsets_that_contain_this_element = [
-                subset for subset in remaining_subsets if element in subsets_map[subset]
-            ]
-            mult = 1
-            for subset in subsets_that_contain_this_element:
-                mult *= 1 - probabilities[subset]
-
-            other_val += mult
-
-        if val <= other_val:
-            chosen_sets.append(subset_id)
-            remaining_elements = remaining_elements.difference(subset)
-
-    return chosen_sets
+    return chosen_subsets
 
 
 def read_dataset(filename):
@@ -103,28 +109,26 @@ def main():
             print(f"Number of subsets: {len(subsets)}")
             print()
 
-            result = linear_program(universe, subsets)
+            times = []
+            sizes = []
+            runs = 5
+            for i in range(runs):
+                start = time.time()
+                result = find_good_linear_program(universe, subsets)
+                elapsed = time.time() - start
 
-            print(len(result))
+                times.append(elapsed)
+                sizes.append(len(result))
 
-            # # Running it 5 times
-            # results = run_experiment(universe, subsets, num_runs=5)
+                print(f"Run {i}: Cover Size = {len(result)}, Time = {elapsed:.6f}s")
+                print(f"Selected subsets: {result}")
+                print()
 
-            # # Displaying each run results
-            # print("Results:")
-            # for i, (cover_size, elapsed, selected) in enumerate(
-            #     zip(results["cover_sizes"], results["times"], results["selected_sets"]),
-            #     1,
-            # ):
-            #     print(f"Run {i}: Cover Size = {cover_size}, Time = {elapsed:.6f}s")
-            #     print(f"Selected subsets: {selected}")
-
-            # print()
-            # print("Summary:")
-            # print(f"Average cover size: {results['average_size']:.2f}")
-            # print(f"Average time: {results['average_time']:.6f} seconds")
-            # print()
-            # print()
+            print(f"Summary (over {runs} runs):")
+            print(f"Average Time: {sum(times) / len(times):.6f}s")
+            print(f"Average cover size: {sum(sizes) / len(sizes):.2f}")
+            print()
+            print()
 
         except FileNotFoundError:
             print(f"Error: Could not find {filepath}")
