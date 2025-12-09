@@ -2,11 +2,12 @@ import random
 import os
 
 
-def generate_and_export_set_cover_data(dataset_id: str):
+def export_dataset(dataset_id: str):
     """
     Generates a Set Cover problem instance and exports it to a text file.
 
-    N: number of elements in universe U
+    N: number of e
+    export_dataset("xlarge")lements in universe U
     M: number of subsets, although a patch subset may be applied to add one more
 
     The format is:
@@ -23,20 +24,32 @@ def generate_and_export_set_cover_data(dataset_id: str):
         "small": {
             "N_RANGE": (16, 32),
             "M_RANGE": (8, 16),
-            "MIN_SIZE": 2,
-            "MAX_SIZE": 16,
+            "MIN_SIZE": 1,
+            "MAX_SIZE": 8,
         },
         "medium": {
             "N_RANGE": (64, 128),
             "M_RANGE": (32, 64),
-            "MIN_SIZE": 4,
+            "MIN_SIZE": 1,
             "MAX_SIZE": 32,
         },
         "large": {
             "N_RANGE": (256, 512),
             "M_RANGE": (128, 256),
-            "MIN_SIZE": 8,
-            "MAX_SIZE": 64,
+            "MIN_SIZE": 1,
+            "MAX_SIZE": 128,
+        },
+        "xlarge": {
+            "N_RANGE": (1024, 2048),
+            "M_RANGE": (512, 1024),
+            "MIN_SIZE": 1,
+            "MAX_SIZE": 512,
+        },
+        "xxlarge": {
+            "N_RANGE": (4096, 8192),
+            "M_RANGE": (2048, 4096),
+            "MIN_SIZE": 1,
+            "MAX_SIZE": 2048,
         },
     }
     p = params[dataset_id]
@@ -79,6 +92,8 @@ def generate_and_export_set_cover_data(dataset_id: str):
 
 
 if __name__ == "__main__":
-    generate_and_export_set_cover_data("small")
-    generate_and_export_set_cover_data("medium")
-    generate_and_export_set_cover_data("large")
+    export_dataset("small")
+    export_dataset("medium")
+    export_dataset("large")
+    export_dataset("xlarge")
+    export_dataset("xxlarge")

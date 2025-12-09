@@ -1,4 +1,4 @@
-Part 1
+# Part 1
 
 1. Formally state the problem you are working on (the name of the problem, what are the inputs, what are the outputs)
    Problem Name: Set Cover Problem

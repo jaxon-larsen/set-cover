@@ -1,3 +1,5 @@
+# Part 2
+
 Test multiple runs (at least 5) of each algorithm per data set
 Report the average running times and solutions from running your algorithms on each of your data sets
 
@@ -53,7 +55,7 @@ Average time: 0.005933 seconds
 
 ## RECURSIVE BACKTRACKING ALGORITHM
 
-### Small dataset (Universe of 22 items):
+### Small dataset (Universe of 22 items)
 
 ['S1', 'S8', 'S2'] (Time: 0.000063s)
 ['S1', 'S8', 'S2'] (Time: 0.000106s)
@@ -62,7 +64,7 @@ Average time: 0.005933 seconds
 ['S1', 'S8', 'S2'] (Time: 0.000086s)
 Average time over 5 runs: 0.000070s
 
-### Medium dataset (Universe of 111 items):
+### Medium dataset (Universe of 111 items)
 
 ['S2', 'S31', 'S26', 'S16', 'S15', 'S23', 'S22', 'S1', 'S27', 'S36', 'S13'] (Time: 0.006166s)
 ['S2', 'S31', 'S26', 'S16', 'S15', 'S23', 'S22', 'S1', 'S27', 'S36', 'S13'] (Time: 0.006427s)
@@ -76,6 +78,7 @@ The large dataset took to long to record 5 tests in a reasonable time.
 ## LINEAR PROGRAM ALGORITHM
 
 ### Small Dataset
+
 Universe size: 22
 Number of subsets: 8
 
@@ -98,8 +101,8 @@ Summary (over 5 runs):
 Average Time: 0.005343s
 Average cover size: 3.00
 
-
 ## Medium Dataset
+
 Universe size: 111
 Number of subsets: 36
 
@@ -122,8 +125,8 @@ Summary (over 5 runs):
 Average Time: 0.006328s
 Average cover size: 13.20
 
-
 ## Large Dataset
+
 Universe size: 503
 Number of subsets: 199
 
